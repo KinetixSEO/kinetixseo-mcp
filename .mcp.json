@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "kinetixseo": {
+      "type": "http",
+      "url": "https://kinetixseo.com/mcp/kinetix"
+    }
+  }
+}

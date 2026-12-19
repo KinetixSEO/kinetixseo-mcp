@@ -1,0 +1,46 @@
+# Keeps the agent skill, the registry entry and the plugin version in step with the live server.
+# kinetixseo.com regenerates SKILL.md on every deploy; this copies it here once a week.
+name: Sync from kinetixseo.com
+
+on:
+  schedule:
+    - cron: "17 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Fetch SKILL.md
+        run: |
+          curl -fsSL https://kinetixseo.com/SKILL.md -o /tmp/SKILL.md
+          # A maintenance page or truncated body must never replace the skill.
+          tail -n 1 /tmp/SKILL.md | grep -Eq '^END SKILL v[0-9]+\.[0-9]+\.[0-9]+$' \
+            || { echo "SKILL.md does not end with an END SKILL line; refusing to sync." >&2; exit 1; }
+          cp /tmp/SKILL.md skills/kinetixseo/SKILL.md
+
+      - name: Fetch registry entry
+        run: |
+          curl -fsSL 'https://registry.modelcontextprotocol.io/v0/servers?search=com.kinetixseo' -o /tmp/registry.json
+          jq -e '[.servers[] | select(.server.name == "com.kinetixseo/mcp" and ._meta["io.modelcontextprotocol.registry/official"].isLatest)][0].server' /tmp/registry.json > /tmp/server.json \
+            || { echo "The registry returned no latest com.kinetixseo/mcp entry; refusing to sync." >&2; exit 1; }
+          cp /tmp/server.json server.json
+
+      - name: Stamp plugin version
+        run: |
+          version=$(tail -n 1 skills/kinetixseo/SKILL.md | sed -E 's/^END SKILL v//')
+          jq --arg v "$version" '.version = $v' .claude-plugin/plugin.json > /tmp/plugin.json
+          mv /tmp/plugin.json .claude-plugin/plugin.json
+
+      - name: Commit changes
+        run: |
+          if git diff --quiet; then echo "Already in sync."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -am "chore: sync with kinetixseo.com ($(tail -n 1 skills/kinetixseo/SKILL.md))"
+          git push

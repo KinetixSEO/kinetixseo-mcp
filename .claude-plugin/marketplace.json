@@ -1,0 +1,15 @@
+{
+    "name": "kinetixseo",
+    "description": "The KinetixSEO MCP server and agent skill for Claude Code.",
+    "owner": {
+        "name": "Aevonix B.V.",
+        "url": "https://kinetixseo.com"
+    },
+    "plugins": [
+        {
+            "name": "kinetixseo",
+            "source": "./",
+            "description": "SEO and AI search checks for any website, plus your KinetixSEO audits, keywords and AI citations."
+        }
+    ]
+}
