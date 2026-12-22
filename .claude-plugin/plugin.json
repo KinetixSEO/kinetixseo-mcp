@@ -8,6 +8,7 @@
   },
   "homepage": "https://kinetixseo.com/mcp-server?utm_source=github&utm_medium=plugin",
   "repository": "https://github.com/KinetixSEO/kinetixseo-mcp",
+  "privacyPolicyUrl": "https://kinetixseo.com/privacy",
   "license": "MIT",
   "keywords": [
     "seo",
