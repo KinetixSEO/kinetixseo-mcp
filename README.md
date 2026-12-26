@@ -92,6 +92,24 @@ free, the rate limits and the rules it follows (report only what a tool returned
 unasked). The live copy is at [kinetixseo.com/SKILL.md](https://kinetixseo.com/SKILL.md); this one is
 synced from it weekly by a GitHub Action.
 
+## Workflow skills
+
+Five skills that each do one job with the tools above: which tools to call, in what order, what to
+check and when to stop. They write "unknown" instead of guessing when a check fails. The two that spend
+credits tell you the price from the tool's own description and wait for your yes, one call per yes.
+
+| Skill | What it does | Account |
+| --- | --- | --- |
+| [`kinetixseo-site-health`](skills/kinetixseo-site-health/SKILL.md) | Free website check, turned into the three fixes that matter most | No |
+| [`kinetixseo-verify-fix`](skills/kinetixseo-verify-fix/SKILL.md) | Re-runs the check behind a fix: fixed, not fixed or cannot tell | No |
+| [`kinetixseo-ai-visibility-review`](skills/kinetixseo-ai-visibility-review/SKILL.md) | Weekly review: named from memory, cited by live search, who gets named instead and why | Yes, free |
+| [`kinetixseo-page-audit`](skills/kinetixseo-page-audit/SKILL.md) | Audits any URL, not just the home page, into a fix list | Yes, spends credits |
+| [`kinetixseo-content-brief`](skills/kinetixseo-content-brief/SKILL.md) | Content brief for a tracked keyword, turned into an outline | Yes, spends credits |
+
+The plugin install above includes them. Without the plugin, download the
+[zip](https://kinetixseo.com/mcp-server/claude-skills.zip) and run
+`unzip kinetixseo-claude-skills.zip -d ~/.claude/skills`. The weekly Action syncs them from that zip.
+
 ## Limits
 
 - Without an account: 30 tool calls per minute per IP address, and a daily number of website checks
@@ -107,6 +125,7 @@ synced from it weekly by a GitHub Action.
 | `.mcp.json` | Server config for the Claude Code plugin |
 | `.claude-plugin/` | Claude Code plugin and marketplace manifests |
 | `skills/kinetixseo/SKILL.md` | The agent skill |
+| `skills/kinetixseo-*/SKILL.md` | The workflow skills |
 
 ## Links
 

@@ -1,5 +1,6 @@
-# Keeps the agent skill, the registry entry and the plugin version in step with the live server.
-# kinetixseo.com regenerates SKILL.md on every deploy; this copies it here once a week.
+# Keeps the agent skill, the workflow skills, the registry entry and the plugin version in step with
+# the live server. kinetixseo.com regenerates SKILL.md on every deploy and serves the workflow skills
+# as one zip; this copies both here once a week.
 name: Sync from kinetixseo.com
 
 on:
@@ -24,6 +25,33 @@ jobs:
             || { echo "SKILL.md does not end with an END SKILL line; refusing to sync." >&2; exit 1; }
           cp /tmp/SKILL.md skills/kinetixseo/SKILL.md
 
+      - name: Fetch workflow skills
+        run: |
+          # Adds and updates, never deletes: a skill dropped on the site is removed here by hand.
+          # A failed download keeps the current copies; it does not fail the whole sync.
+          if ! curl -fsSL https://kinetixseo.com/mcp-server/claude-skills.zip -o /tmp/skills.zip; then
+            echo "::warning::Could not download the workflow skills zip; keeping the current copies."
+            exit 0
+          fi
+          mkdir -p /tmp/skills
+          unzip -oq /tmp/skills.zip -d /tmp/skills
+          for file in /tmp/skills/*/SKILL.md; do
+            [ -e "$file" ] || continue
+            name=$(basename "$(dirname "$file")")
+            # Same name rule Claude Code applies; never let the zip touch the generated skill.
+            if ! printf '%s' "$name" | grep -Eq '^kinetixseo-[a-z0-9]+(-[a-z0-9]+)*$'; then
+              echo "::warning::Skipping unexpected skill folder '$name'."
+              continue
+            fi
+            # A maintenance page or truncated body must never replace a skill.
+            if ! head -n 1 "$file" | grep -qx -- '---' || ! grep -q "^name: $name\$" "$file"; then
+              echo "::warning::$name/SKILL.md has no matching frontmatter; keeping the current copy."
+              continue
+            fi
+            mkdir -p "skills/$name"
+            cp "$file" "skills/$name/SKILL.md"
+          done
+
       - name: Fetch registry entry
         run: |
           curl -fsSL 'https://registry.modelcontextprotocol.io/v0/servers?search=com.kinetixseo' -o /tmp/registry.json
@@ -39,8 +67,10 @@ jobs:
 
       - name: Commit changes
         run: |
-          if git diff --quiet; then echo "Already in sync."; exit 0; fi
+          # `git add` first: `commit -a` skips new files, and a new workflow skill is a new file.
+          git add skills server.json .claude-plugin/plugin.json
+          if git diff --cached --quiet; then echo "Already in sync."; exit 0; fi
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git commit -am "chore: sync with kinetixseo.com ($(tail -n 1 skills/kinetixseo/SKILL.md))"
+          git commit -m "chore: sync with kinetixseo.com ($(tail -n 1 skills/kinetixseo/SKILL.md))"
           git push
