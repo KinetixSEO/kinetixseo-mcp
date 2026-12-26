@@ -2,10 +2,10 @@
 name: kinetixseo
 description: Check any website for SEO and AI search problems, and run SEO audits, keyword research and content briefs on a KinetixSEO account, through the KinetixSEO MCP server.
 metadata:
-  version: "1.7.0"
+  version: "1.7.1"
 ---
 
-# KinetixSEO MCP server (skill v1.7.0)
+# KinetixSEO MCP server (skill v1.7.1)
 
 - Endpoint: https://kinetixseo.com/mcp/kinetix
 - Transport: Streamable HTTP (JSON-RPC 2.0). There is no SSE endpoint.
@@ -75,4 +75,4 @@ One analysis, €19, paid once, no subscription. Subscriptions and credit prices
 - Never start a tool that spends credits without the user asking for it. Each such tool says its price in its description.
 - A check refused because the daily number is spent is not a site problem. Say so; it can be tried again the next day (UTC), or the user can sign in for their own daily number.
 
-END SKILL v1.7.0
+END SKILL v1.7.1

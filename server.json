@@ -3,7 +3,11 @@
   "name": "com.kinetixseo/mcp",
   "description": "SEO and AI search checks for any website, plus your KinetixSEO audits, keywords and citations.",
   "title": "KinetixSEO",
-  "version": "1.7.0",
+  "repository": {
+    "url": "https://github.com/KinetixSEO/kinetixseo-mcp",
+    "source": "github"
+  },
+  "version": "1.7.1",
   "websiteUrl": "https://kinetixseo.com/mcp-server?utm_source=mcp&utm_medium=mcp-registry",
   "icons": [
     {
